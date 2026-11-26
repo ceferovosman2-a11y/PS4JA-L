@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CONSOLE BASE</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#090b0a;color:#f5f6f3;font-family:Arial,sans-serif}
+header{height:75px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #252925}
+.logo{font-size:22px;font-weight:900;letter-spacing:2px}
+.logo span{color:#d6fa45}
+nav button{background:none;border:0;color:#aaa;margin-left:20px;cursor:pointer;font-size:14px}
+nav button:hover{color:#d6fa45}
+.hero{padding:100px 8%;min-height:440px;background:radial-gradient(ellipse at 80% 40%,#29351a 0%,#11160e 35%,#090b0a 75%)}
+.tag{color:#d6fa45;font-size:12px;letter-spacing:3px;margin-bottom:22px}
+h1{font-size:clamp(42px,8vw,76px);line-height:1.05;max-width:700px;margin-bottom:22px}
+h1 span{color:#d6fa45}
+.hero p{color:#999;max-width:450px;line-height:1.7;margin-bottom:30px}
+.btn{background:#d6fa45;color:#10120b;border:0;padding:15px 25px;font-weight:bold;border-radius:5px;cursor:pointer}
+.btn:hover{background:#e6ff79}
+section{padding:55px 8%}
+.section-title{font-size:28px;margin-bottom:10px}
+.sub{color:#888;margin-bottom:25px;font-size:14px}
+.categories{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px}
+.cat{padding:11px 16px;border:1px solid #30352d;background:#111510;color:#bbb;border-radius:5px;cursor:pointer}
+.cat.active,.cat:hover{background:#d6fa45;color:#111;border-color:#d6fa45}
+.search{width:100%;padding:15px;background:#111510;border:1px solid #30352d;color:white;border-radius:5px;margin-bottom:25px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.item{background:#111510;border:1px solid #292e27;padding:23px;border-radius:8px;transition:.2s}
+.item:hover{border-color:#d6fa45;transform:translateY(-3px)}
+.item small{color:#d6fa45;letter-spacing:1px}
+.item h3{margin:15px 0 9px;font-size:19px}
+.item p{color:#888;font-size:13px;line-height:1.5;margin-bottom:18px}
+.more{background:transparent;color:#d6fa45;border:1px solid #59652d;padding:10px 14px;border-radius:4px;cursor:pointer}
+.more:hover{background:#d6fa45;color:#111}
+.hidden{display:none}
+.about{background:#10140e}
+.about p{color:#999;line-height:1.8;max-width:650px}
+footer{padding:30px 8%;color:#666;border-top:1px solid #252925;font-size:13px}
+#details{display:none;position:fixed;inset:0;background:#000c;align-items:center;justify-content:center;padding:20px}
+.modal{background:#151a13;border:1px solid #59652d;padding:30px;border-radius:10px;width:100%;max-width:420px}
+.modal h2{margin-bottom:15px}
+.modal p{color:#aaa;line-height:1.6;margin-bottom:20px}
+.close{float:right;background:none;color:white;border:0;font-size:22px;cursor:pointer}
+@media(max-width:600px){header{padding:0 5%}nav button{margin-left:8px;font-size:12px}.hero{padding:75px 6%}section{padding:45px 6%}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">CONSOLE <span>BASE</span></div>
+ <nav>
+  <button onclick="home()">Главная</button>
+  <button onclick="catalog()">Каталог</button>
+  <button onclick="about()">О проекте</button>
+ </nav>
+</header>
+
+<div class="hero" id="home">
+ <div class="tag">PLAYSTATION ARCHIVE</div>
+ <h1>ВСЁ ДЛЯ <span>PLAYSTATION</span></h1>
+ <p>Каталог обновлений, прошивок, приложений и материалов для консолей PlayStation.</p>
+ <button class="btn" onclick="catalog()">ОТКРЫТЬ КАТАЛОГ →</button>
+</div>
+
+<section id="catalog">
+ <h2 class="section-title">Каталог</h2>
+ <p class="sub">Выбери нужный раздел и найди интересующие материалы.</p>
+
+ <div class="categories">
+  <button class="cat active" onclick="filter('Все',this)">Все</button>
+  <button class="cat" onclick="filter('PS4',this)">Прошивки PS4</button>
+  <button class="cat" onclick="filter('PS5',this)">Прошивки PS5</button>
+  <button class="cat" onclick="filter('Обновления',this)">Обновления</button>
+  <button class="cat" onclick="filter('Приложения',this)">Приложения</button>
+  <button class="cat" onclick="filter('Игры PS4',this)">Игры PS4</button>
+  <button class="cat" onclick="filter('Файлы',this)">Файлы</button>
+ </div>
+
+ <input class="search" id="search" placeholder="Поиск по каталогу..." oninput="render()">
+
+ <div class="grid" id="grid"></div>
+</section>
+
+<section class="about" id="about">
+ <h2 class="section-title">О проекте</h2>
+ <p>CONSOLE BASE — каталог материалов для PlayStation. Здесь собраны разделы с обновлениями, программным обеспечением, приложениями и другими файлами. Каталог будет постепенно пополняться.</p>
+</section>
+
+<footer>© 2026 CONSOLE BASE · PLAYSTATION ARCHIVE</footer>
+
+<div id="details" onclick="if(event.target.id==='details')closeModal()">
+ <div class="modal">
+  <button class="close" onclick="closeModal()">×</button>
+  <small id="modalCat" style="color:#d6fa45"></small>
+  <h2 id="modalTitle"></h2>
+  <p id="modalDesc"></p>
+  <button class="btn" onclick="alert('Ссылка на файл будет добавлена после проверки.')">СКАЧАТЬ</button>
+ </div>
+</div>
+
+<script>
+const items=[
+ {cat:'PS4',name:'Прошивки PS4',desc:'Раздел с версиями системного программного обеспечения.'},
+ {cat:'PS5',name:'Прошивки PS5',desc:'Материалы и версии системного ПО PlayStation 5.'},
+ {cat:'Обновления',name:'Обновления системы',desc:'Информация об обновлениях для консолей.'},
+ {cat:'Приложения',name:'Приложения',desc:'Программное обеспечение для PlayStation.'},
+ {cat:'Игры PS4',name:'Игры для PS4',desc:'Каталог игр для PlayStation 4.'},
+ {cat:'Файлы',name:'Файлы и материалы',desc:'Дополнительные файлы и полезные материалы.'}
+];
+let current='Все';
+
+function render(){
+ const q=document.getElementById('search').value.toLowerCase();
+ const filtered=items.filter(x=>(current==='Все'||x.cat===current)&&(x.name+' '+x.desc+' '+x.cat).toLowerCase().includes(q));
+ document.getElementById('grid').innerHTML=filtered.map((x,i)=>`
+ <div class="item">
+ <small>${x.cat.toUpperCase()}</small>
+ <h3>${x.name}</h3>
+ <p>${x.desc}</p>
+ <button class="more" onclick="openModal(${items.indexOf(x)})">Открыть раздел →</button>
+ </div>`).join('')||'<p style="color:#888">Ничего не найдено.</p>';
+}
+function filter(cat,btn){
+ current=cat;
+ document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));
+ btn.classList.add('active');
+ render();
+}
+function catalog(){document.getElementById('catalog').scrollIntoView({behavior:'smooth'})}
+function home(){document.getElementById('home').scrollIntoView({behavior:'smooth'})}
+function about(){document.getElementById('about').scrollIntoView({behavior:'smooth'})}
+function openModal(i){
+ const x=items[i];
+ document.getElementById('modalCat').textContent=x.cat;
+ document.getElementById('modalTitle').textContent=x.name;
+ document.getElementById('modalDesc').textContent=x.desc+' Здесь будут размещаться проверенные материалы и ссылки на файлы.';
+ document.getElementById('details').style.display='flex';
+}
+function closeModal(){document.getElementById('details').style.display='none'}
+render();
+</script>
+</body>
+</html>
